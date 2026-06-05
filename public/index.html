@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dershane Açılış Projesi - Proje Yönetim Paneli V3.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#eef2f7; color:#1a2236; font-family:'Plus Jakarta Sans','Segoe UI',sans-serif; padding:18px; }
+  header { background:linear-gradient(135deg,#0d1b3e,#1a3a7c 60%,#1e4f9f); color:#fff; padding:18px 26px; border-radius:14px; margin-bottom:16px; box-shadow:0 6px 24px rgba(13,27,62,.25); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  header h1 { font-size:22px; font-weight:800; letter-spacing:-.3px; }
+  header h1 span { color:#d4af37; }
+  header p { font-size:12.5px; color:#a8bbd8; margin-top:5px; }
+  .header-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .header-badge { background:rgba(212,175,55,.15); border:1px solid rgba(212,175,55,.35); color:#d4af37; padding:4px 11px; border-radius:20px; font-size:11.5px; font-weight:600; }
+  .hbtn { padding:8px 14px; border-radius:8px; color:#fff; border:1px solid transparent; cursor:pointer; font-weight:600; font-size:12.5px; font-family:inherit; transition:all .2s; }
+  .hbtn.red { background:rgba(239,68,68,.15); border-color:rgba(239,68,68,.4); color:#fca5a5; }
+  .hbtn.red:hover { background:#dc2626; color:#fff; }
+  .hbtn.gold { background:rgba(212,175,55,.12); border-color:rgba(212,175,55,.3); color:#d4af37; }
+  .hbtn.gold:hover { background:#d4af37; color:#0d1b3e; }
+  .hbtn.slate { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.2); color:#fff; }
+  .hbtn.slate:hover { background:rgba(255,255,255,.2); }
+  #dbStatus { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:5px 12px; border-radius:20px; }
+  #dbStatus.ok { background:rgba(34,197,94,.15); color:#22c55e; border:1px solid rgba(34,197,94,.3); }
+  #dbStatus.err { background:rgba(239,68,68,.15); color:#ef4444; border:1px solid rgba(239,68,68,.3); }
+  #dbStatus.loading { background:rgba(212,175,55,.15); color:#d4af37; border:1px solid rgba(212,175,55,.3); }
+  .tabs { display:flex; gap:4px; margin-bottom:0; flex-wrap:wrap; overflow-x:auto; }
+  .tabs button { padding:11px 16px; border:none; background:#dde4ef; cursor:pointer; border-radius:10px 10px 0 0; font-weight:600; font-size:13px; color:#4a5c80; transition:all .2s; font-family:inherit; border-bottom:3px solid transparent; white-space:nowrap; }
+  .tabs button:hover { background:#c8d3e8; color:#1a2236; }
+  .tabs button.active { background:#fff; color:#1a3a7c; border-bottom:3px solid #1a3a7c; box-shadow:0 -2px 6px rgba(0,0,0,.06); }
+  .panel { background:#fff; padding:24px; border-radius:0 12px 12px 12px; box-shadow:0 4px 16px rgba(0,0,0,.06); display:none; }
+  .panel.active { display:block; }
+  .panel-title { color:#0d1b3e; font-size:18px; font-weight:800; margin-bottom:18px; display:flex; align-items:center; gap:10px; }
+  .panel-title::before { content:""; display:inline-block; width:4px; height:22px; background:linear-gradient(180deg,#1a3a7c,#d4af37); border-radius:3px; }
+  .panel-sub { color:#607090; font-size:13px; margin:-8px 0 16px; line-height:1.5; }
+  .info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:24px; }
+  .info-card { background:#f5f8ff; padding:16px 18px; border-left:4px solid #1a3a7c; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,.04); transition:transform .2s; }
+  .info-card:hover { transform:translateY(-2px); }
+  .info-card:nth-child(3n+2) { border-left-color:#d4af37; }
+  .info-card:nth-child(3n+3) { border-left-color:#22c55e; }
+  .info-card h3 { font-size:11px; color:#607090; text-transform:uppercase; margin-bottom:6px; letter-spacing:.5px; font-weight:600; }
+  .info-card p { font-size:21px; font-weight:800; color:#0d1b3e; }
+  .info-card p small { font-size:11px; font-weight:600; color:#607090; }
+  .progress-bar { background:#e5eaf4; border-radius:8px; height:20px; width:100%; overflow:hidden; position:relative; }
+  .progress-bar div { background:linear-gradient(90deg,#22c55e,#16a34a); height:100%; transition:width .6s ease; }
+  .progress-bar span { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size:11px; font-weight:700; color:#fff; text-shadow:0 0 4px rgba(0,0,0,.4); }
+  table { width:100%; border-collapse:collapse; margin-top:14px; font-size:13px; text-align:left; }
+  th { background:#f0f4fb; color:#2c4070; padding:11px 10px; font-weight:700; border-bottom:2px solid #d0daf0; font-size:12px; white-space:nowrap; }
+  td { padding:11px 10px; border-bottom:1px solid #edf1f9; vertical-align:middle; }
+  tr:hover td { background:#f8faff; }
+  .badge { padding:4px 9px; border-radius:6px; font-size:11px; font-weight:700; display:inline-block; white-space:nowrap; }
+  .b-done { background:#dcfce7; color:#15803d; }
+  .b-progress { background:#fef9c3; color:#a16207; }
+  .b-wait { background:#e0e7ff; color:#4338ca; }
+  .b-critical { background:#fee2e2; color:#b91c1c; }
+  .b-over { background:#ffedd5; color:#c2410c; }
+  .b-overdue { background:#fee2e2; color:#b91c1c; }
+  .controls { display:flex; gap:9px; margin-bottom:18px; flex-wrap:wrap; align-items:center; }
+  .controls input, .controls select { padding:9px 13px; border:1.5px solid #d0daf0; border-radius:8px; font-size:13px; outline:none; font-family:inherit; background:#f8faff; color:#1a2236; }
+  .controls input:focus, .controls select:focus { border-color:#1a3a7c; background:#fff; }
+  .controls button { padding:10px 16px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; border:none; font-family:inherit; }
+  .btn-primary { background:#1a3a7c; color:#fff; } .btn-primary:hover { background:#142d62; }
+  .btn-secondary { background:#64748b; color:#fff; } .btn-secondary:hover { background:#475569; }
+  .btn-danger { background:#ef4444; color:#fff; } .btn-danger:hover { background:#dc2626; }
+  .btn-gold { background:#d4af37; color:#0d1b3e; } .btn-gold:hover { background:#b8952e; }
+  .btn-success { background:#16a34a; color:#fff; } .btn-success:hover { background:#15803d; }
+  .btn-xs { padding:4px 9px !important; font-size:11px !important; margin-right:4px; }
+  .summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; margin-top:20px; }
+  .chart-box { background:#f5f8ff; padding:18px; border-radius:12px; border:1px solid #dde4f0; }
+  .chart-box h4 { color:#0d1b3e; margin-bottom:12px; font-size:14px; font-weight:700; border-bottom:2px solid #dde4f0; padding-bottom:8px; }
+  .chart-box canvas { max-height:240px; }
+  .bar-chart-row { display:flex; align-items:center; gap:12px; margin:10px 0; font-size:13px; }
+  .bar-chart-row .label { width:150px; font-weight:600; color:#3a4f70; font-size:12.5px; flex-shrink:0; }
+  .bar-chart-row .bar { flex:1; background:#dde4f0; height:18px; border-radius:6px; overflow:hidden; }
+  .bar-chart-row .bar div { height:100%; transition:width .5s ease; }
+  .bar-chart-row .val { width:110px; text-align:right; font-weight:700; color:#0d1b3e; font-size:12.5px; flex-shrink:0; }
+  .bar-chart-row.clickable { cursor:pointer; padding:4px 8px; margin:6px -8px; border-radius:8px; transition:background .15s; }
+  .bar-chart-row.clickable:hover { background:#eef4ff; }
+  .bar-chart-row.clickable .label::after { content:" ⓘ"; color:#94a3b8; font-size:10px; }
+  .gantt { overflow-x:auto; margin-top:14px; border:1px solid #dde4f0; border-radius:10px; background:#fff; }
+  .gantt svg { display:block; }
+  .gantt-legend { display:flex; gap:18px; flex-wrap:wrap; margin:8px 2px 0; font-size:12px; color:#3a4f70; }
+  .gantt-legend span { display:inline-flex; align-items:center; gap:6px; font-weight:600; }
+  .gantt-legend i { width:14px; height:14px; border-radius:3px; display:inline-block; }
+  .wbs-root { padding:13px 20px; margin:7px 0; background:#0d1b3e; color:#fff; border-radius:8px; font-weight:800; font-size:14.5px; }
+  .wbs-node-l1 { padding:11px 18px; margin:7px 0; background:#f0f4fb; border-left:5px solid #1a3a7c; border-radius:7px; font-weight:700; font-size:14px; display:flex; justify-content:space-between; align-items:center; }
+  .wbs-node-l2 { margin-left:32px; padding:10px 16px; background:#fff; border:1px solid #e2e8f0; border-left:4px solid #3b82f6; border-radius:6px; margin-top:5px; font-size:13px; display:flex; justify-content:space-between; align-items:center; }
+  .risk-card { padding:15px 18px; border-radius:10px; margin:10px 0; border-left:5px solid; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.05); position:relative; }
+  .risk-high { background:#fef2f2; border-color:#dc2626; }
+  .risk-med { background:#fffbeb; border-color:#f59e0b; }
+  .risk-low { background:#f0fdf4; border-color:#16a34a; }
+  .risk-card h4 { color:#0d1b3e; margin-bottom:6px; font-size:14px; font-weight:700; padding-right:140px; }
+  .risk-card .risk-meta { font-size:13px; color:#4a5c80; margin-bottom:8px; }
+  .risk-card .risk-action { font-size:13px; background:#f8faff; padding:8px 12px; border-radius:6px; border:1px solid #e0e8f4; line-height:1.5; }
+  .risk-card .risk-action b { color:#1a3a7c; }
+  .risk-card .card-actions { position:absolute; top:14px; right:14px; }
+  .phase-status { font-size:10px; padding:2px 7px; border-radius:6px; font-weight:700; margin-left:6px; }
+  .ps-done { background:#dcfce7; color:#15803d; }
+  .ps-progress { background:#fef9c3; color:#a16207; }
+  .ps-wait { background:#e0e7ff; color:#4338ca; }
+  .pos { color:#16a34a !important; } .neg { color:#dc2626 !important; }
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:1000; display:flex; align-items:flex-start; justify-content:center; padding:40px 16px; overflow-y:auto; }
+  .modal { background:#fff; border-radius:14px; padding:24px; width:100%; max-width:560px; box-shadow:0 20px 60px rgba(0,0,0,.3); max-height:90vh; overflow-y:auto; }
+  .modal h3 { color:#0d1b3e; font-size:17px; font-weight:800; margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid #dde4f0; }
+  .form-group { margin-bottom:12px; }
+  .form-group label { display:block; font-size:12px; font-weight:700; color:#3a4f70; margin-bottom:5px; text-transform:uppercase; letter-spacing:.4px; }
+  .form-group input, .form-group select, .form-group textarea { width:100%; padding:9px 12px; border:1.5px solid #d0daf0; border-radius:8px; font-size:13.5px; font-family:inherit; outline:none; background:#f8faff; color:#1a2236; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:#1a3a7c; background:#fff; }
+  .form-group textarea { resize:vertical; min-height:60px; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; padding-top:14px; border-top:1px solid #edf1f9; }
+  .info-table { width:100%; font-size:12.5px; margin-top:6px; }
+  .info-table td { padding:6px 8px; border-bottom:1px solid #edf1f9; }
+  .info-table td:first-child { color:#607090; font-weight:600; white-space:nowrap; }
+  .info-list { list-style:none; padding:0; margin:8px 0; max-height:240px; overflow-y:auto; }
+  .info-list li { padding:8px 10px; border-bottom:1px solid #edf1f9; font-size:13px; display:flex; justify-content:space-between; gap:12px; }
+  .info-list li b { color:#1a3a7c; }
+  #toasts { position:fixed; right:20px; bottom:20px; z-index:3000; display:flex; flex-direction:column; gap:10px; }
+  .toast { padding:12px 20px; border-radius:10px; color:#fff; font-size:13px; font-weight:700; box-shadow:0 6px 20px rgba(0,0,0,.2); max-width:340px; }
+  .toast.ok { background:#15803d; } .toast.err { background:#dc2626; } .toast.info { background:#1a3a7c; }
+  .loading-overlay { position:fixed; inset:0; background:rgba(13,27,62,.7); display:none; align-items:center; justify-content:center; z-index:2000; }
+  .loading-box { background:#fff; border-radius:14px; padding:24px 32px; text-align:center; }
+  .spinner { width:36px; height:36px; border:4px solid #e0e8f8; border-top-color:#1a3a7c; border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 10px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  footer { text-align:center; padding:20px; color:#7a90b0; font-size:13px; margin-top:24px; border-top:1px solid #dde4f0; }
+
+  /* ── KARANLIK MOD ── */
+  body.dark { background:#0f172a; color:#e2e8f0; }
+  body.dark .panel { background:#1e293b; }
+  body.dark .panel-title { color:#93c5fd; }
+  body.dark .panel-sub { color:#94a3b8; }
+  body.dark .info-card { background:#0f172a; border-left-color:#3b82f6; }
+  body.dark .info-card:nth-child(3n+2) { background:#1c2433; border-left-color:#d4af37; }
+  body.dark .info-card:nth-child(3n+3) { background:#142822; border-left-color:#4ade80; }
+  body.dark .info-card h3 { color:#93c5fd; }
+  body.dark .info-card p { color:#e2e8f0; }
+  body.dark .tabs button { background:#1e293b; color:#94a3b8; }
+  body.dark .tabs button:hover { background:#334155; color:#e2e8f0; }
+  body.dark .tabs button.active { background:#1e293b; color:#93c5fd; border-bottom-color:#93c5fd; }
+  body.dark table { color:#e2e8f0; }
+  body.dark th { background:#1e293b; color:#93c5fd; border-bottom-color:#334155; }
+  body.dark td { border-bottom-color:#334155; }
+  body.dark tr:hover td { background:#0f172a; }
+  body.dark .progress-bar { background:#334155; }
+  body.dark .chart-box { background:#0f172a; border-color:#334155; }
+  body.dark .chart-box h4 { color:#93c5fd; border-bottom-color:#334155; }
+  body.dark .bar-chart-row .label { color:#cbd5e1; }
+  body.dark .bar-chart-row .bar { background:#334155; }
+  body.dark .bar-chart-row .val { color:#e2e8f0; }
+  body.dark .bar-chart-row.clickable:hover { background:rgba(59,130,246,.1); }
+  body.dark .controls input, body.dark .controls select { background:#1e293b; border-color:#334155; color:#e2e8f0; }
+  body.dark .wbs-root { background:#020617; }
+  body.dark .wbs-node-l1 { background:#1e293b; color:#e2e8f0; }
+  body.dark .wbs-node-l2 { background:#0f172a; border-color:#334155; color:#e2e8f0; }
+  body.dark .risk-card { background:#1e293b; }
+  body.dark .risk-high { background:#2a1212; } body.dark .risk-med { background:#2a2412; } body.dark .risk-low { background:#122a18; }
+  body.dark .risk-card h4 { color:#e2e8f0; }
+  body.dark .risk-card .risk-meta { color:#cbd5e1; }
+  body.dark .risk-card .risk-action { background:#0f172a; border-color:#334155; color:#cbd5e1; }
+  body.dark .modal { background:#1e293b; }
+  body.dark .modal h3 { color:#93c5fd; border-bottom-color:#334155; }
+  body.dark .form-group label { color:#93c5fd; }
+  body.dark .form-group input, body.dark .form-group select, body.dark .form-group textarea { background:#0f172a; border-color:#334155; color:#e2e8f0; }
+  body.dark .info-table td { border-bottom-color:#334155; }
+  body.dark .info-table td:first-child { color:#93c5fd; }
+  body.dark .info-list li { border-bottom-color:#334155; }
+  body.dark .info-list li b { color:#93c5fd; }
+  body.dark .loading-box { background:#1e293b; color:#e2e8f0; }
+  body.dark footer { color:#94a3b8; border-top-color:#334155; }
+  body.dark .b-done { background:#052e16; color:#4ade80; }
+  body.dark .b-progress { background:#422006; color:#fbbf24; }
+  body.dark .b-wait { background:#1e1b4b; color:#a5b4fc; }
+  body.dark .b-critical { background:#450a0a; color:#fca5a5; }
+  body.dark .b-over { background:#431407; color:#fdba74; }
+  body.dark .ps-done { background:#052e16; color:#4ade80; }
+  body.dark .ps-progress { background:#422006; color:#fbbf24; }
+  body.dark .ps-wait { background:#1e1b4b; color:#a5b4fc; }
+  body.dark .gantt { background:#1e293b; border-color:#334155; }
+  body.dark .gantt-legend { color:#cbd5e1; }
+  body.dark .pos { color:#4ade80 !important; } body.dark .neg { color:#f87171 !important; }
+
+  /* ── MOBİL ── */
+  @media (max-width: 768px) {
+    body { padding:10px; }
+    header { padding:14px 18px; flex-direction:column; align-items:stretch; }
+    .header-actions { justify-content:center; }
+    .panel { padding:16px; }
+    .panel-title { font-size:16px; }
+    .info-card p { font-size:17px; }
+    .tabs button { padding:9px 12px; font-size:12px; }
+    .form-row { grid-template-columns:1fr; }
+    .summary-grid { grid-template-columns:1fr; }
+    table { font-size:11.5px; }
+    th, td { padding:8px 6px; }
+    .modal { width:95vw; }
+  }
+  @media print {
+    body { background:#fff; padding:0; }
+    .tabs, .controls, .header-actions, .btn-xs, .card-actions, .loading-overlay, #toasts { display:none !important; }
+    .panel { display:none !important; box-shadow:none; border-radius:0; padding:0; }
+    .panel.active { display:block !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loadingOverlay" class="loading-overlay"><div class="loading-box"><div class="spinner"></div><p style="color:#3a4f70;font-weight:700;">Yükleniyor...</p></div></div>
+<div id="toasts"></div>
+
+<!-- ========== MODALLER ========== -->
+<div class="modal-overlay" id="taskModal" style="display:none;"><div class="modal">
+  <h3 id="modalTitle">Yeni Görev Ekle</h3>
+  <div class="form-row">
+    <div class="form-group"><label>Görev Adı</label><input id="mName"></div>
+    <div class="form-group"><label>Faz</label><select id="mPhase"></select></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Başlangıç</label><input id="mStart" type="date"></div>
+    <div class="form-group"><label>Bitiş</label><input id="mEnd" type="date"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Planlanan (₺)</label><input id="mCost" type="number"></div>
+    <div class="form-group"><label>Gerçekleşen (₺)</label><input id="mActual" type="number"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Sorumlu</label><select id="mResource"></select></div>
+    <div class="form-group"><label>Öncül ID</label><input id="mPred" placeholder="örn: 1,3"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Durum</label><select id="mStatus"><option>Beklemede</option><option>Devam Ediyor</option><option>Tamamlandı</option></select></div>
+    <div class="form-group"><label>İlerleme</label><input id="mProgress" type="range" min="0" max="100" oninput="document.getElementById('mProgressVal').textContent=this.value+'%'"><span id="mProgressVal" style="font-weight:700;color:#1a3a7c;">0%</span></div>
+  </div>
+  <div class="modal-actions"><button class="btn-secondary controls" onclick="closeM('taskModal')">İptal</button><button class="btn-primary controls" onclick="saveTask()">Kaydet</button></div>
+</div></div>
+
+<div class="modal-overlay" id="statusModal" style="display:none;"><div class="modal" style="max-width:400px;">
+  <h3>Görev Durumunu Güncelle</h3>
+  <p id="statusModalTaskName" style="font-size:14px;color:#3a4f70;margin-bottom:14px;font-weight:600;"></p>
+  <div class="form-group"><label>Yeni Durum</label><select id="smStatus"><option>Beklemede</option><option>Devam Ediyor</option><option>Tamamlandı</option></select></div>
+  <div class="form-group"><label>İlerleme (%)</label><input id="smProgress" type="range" min="0" max="100" oninput="document.getElementById('smProgressVal').textContent=this.value+'%'"><span id="smProgressVal" style="font-weight:700;color:#1a3a7c;">0%</span></div>
+  <div class="modal-actions"><button class="btn-secondary controls" onclick="closeM('statusModal')">İptal</button><button class="btn-primary controls" onclick="confirmStatus()">Güncelle</button></div>
+</div></div>
+
+<div class="modal-overlay" id="resModal" style="display:none;"><div class="modal" style="max-width:440px;">
+  <h3 id="resModalTitle">Yeni Kaynak</h3>
+  <div class="form-group"><label>Ad</label><input id="rName"></div>
+  <div class="form-group"><label>Rol</label><input id="rRole"></div>
+  <div class="form-group"><label>Günlük Ücret (₺)</label><input id="rRate" type="number"></div>
+  <div class="modal-actions"><button class="btn-secondary controls" onclick="closeM('resModal')">İptal</button><button class="btn-primary controls" onclick="saveResource()">Kaydet</button></div>
+</div></div>
+
+<div class="modal-overlay" id="riskModal" style="display:none;"><div class="modal">
+  <h3 id="riskModalTitle">Yeni Risk</h3>
+  <div class="form-group"><label>Risk Adı</label><input id="kName"></div>
+  <div class="form-row">
+    <div class="form-group"><label>Olasılık</label><select id="kProb"><option>Düşük</option><option>Orta</option><option>Yüksek</option></select></div>
+    <div class="form-group"><label>Etki</label><select id="kImpact"><option>Düşük</option><option>Orta</option><option>Yüksek</option></select></div>
+  </div>
+  <div class="form-group"><label>Seviye</label><select id="kLevel"><option value="low">Düşük</option><option value="med">Orta</option><option value="high">Yüksek</option></select></div>
+  <div class="form-group"><label>Önleyici Eylem</label><textarea id="kAction"></textarea></div>
+  <div class="modal-actions"><button class="btn-secondary controls" onclick="closeM('riskModal')">İptal</button><button class="btn-primary controls" onclick="saveRisk()">Kaydet</button></div>
+</div></div>
+
+<div class="modal-overlay" id="compModal" style="display:none;"><div class="modal">
+  <h3 id="compModalTitle">Yeni Evrak / İzin</h3>
+  <div class="form-group"><label>Başlık</label><input id="cTitle"></div>
+  <div class="form-row">
+    <div class="form-group"><label>Kategori</label><input id="cCategory"></div>
+    <div class="form-group"><label>Yetkili Kurum</label><input id="cAuthority"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Durum</label><select id="cStatus"><option>Eksik</option><option>Hazırlanıyor</option><option>Tamam</option></select></div>
+    <div class="form-group"><label>Zorunlu mu?</label><select id="cRequired"><option value="true">Evet</option><option value="false">Hayır</option></select></div>
+  </div>
+  <div class="form-group"><label>Not</label><textarea id="cNote"></textarea></div>
+  <div class="modal-actions"><button class="btn-secondary controls" onclick="closeM('compModal')">İptal</button><button class="btn-primary controls" onclick="saveCompliance()">Kaydet</button></div>
+</div></div>
+
+<div class="modal-overlay" id="stuModal" style="display:none;"><div class="modal">
+  <h3 id="stuModalTitle">Yeni Öğrenci</h3>
+  <div class="form-row">
+    <div class="form-group"><label>Ad Soyad</label><input id="stuName"></div>
+    <div class="form-group"><label>Veli Adı</label><input id="stuParent"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Telefon</label><input id="stuPhone"></div>
+    <div class="form-group"><label>E-posta</label><input id="stuEmail" type="email"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Sınıf Düzeyi</label><input id="stuGrade" placeholder="11. Sınıf / 12. Sınıf"></div>
+    <div class="form-group"><label>Şube</label><input id="stuClass" placeholder="TYT-1, AYT-Sayısal-2..."></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Kayıt Tarihi</label><input id="stuEnrolled" type="date"></div>
+    <div class="form-group"><label>Durum</label><select id="stuStatus"><option>Aktif</option><option>Pasif</option><option>Mezun</option><option>Ayrıldı</option></select></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Yıllık Ücret (₺)</label><input id="stuFee" type="number"></div>
+    <div class="form-group"><label>İndirim (%)</label><input id="stuDiscount" type="number" min="0" max="100"></div>
+  </div>
+  <div class="form-group"><label>Not</label><textarea id="stuNote"></textarea></div>
+  <div class="modal-actions"><button class="btn-secondary controls" onclick="closeM('stuModal')">İptal</button><button class="btn-primary controls" onclick="saveStudent()">Kaydet</button></div>
+</div></div>
+
+<div class="modal-overlay" id="instModal" style="display:none;"><div class="modal">
+  <h3 id="instModalTitle">Yeni Taksit</h3>
+  <div class="form-row">
+    <div class="form-group"><label>Öğrenci</label><select id="instStudent"></select></div>
+    <div class="form-group"><label>Vade Tarihi</label><input id="instDue" type="date"></div>
+  </div>
+  <div class="form-group"><label>Tutar (₺)</label><input id="instAmount" type="number"></div>
+  <div class="form-row">
+    <div class="form-group"><label>Ödendi mi?</label><select id="instPaid"><option value="false">Hayır</option><option value="true">Evet</option></select></div>
+    <div class="form-group"><label>Ödeme Yöntemi</label><input id="instMethod" placeholder="Nakit / Havale / Kart"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Ödeme Tarihi</label><input id="instPaidDate" type="date"></div>
+    <div class="form-group"><label>Ödenen Tutar</label><input id="instPaidAmount" type="number"></div>
+  </div>
+  <div class="form-group"><label>Not</label><textarea id="instNote"></textarea></div>
+  <div class="modal-actions"><button class="btn-secondary controls" onclick="closeM('instModal')">İptal</button><button class="btn-primary controls" onclick="saveInstallment()">Kaydet</button></div>
+</div></div>
+
+<div class="modal-overlay" id="infoModal" style="display:none;"><div class="modal">
+  <h3 id="infoModalTitle">Detay</h3>
+  <div id="infoModalBody" style="font-size:13.5px;line-height:1.6;"></div>
+  <div class="modal-actions"><button class="btn-primary controls" onclick="closeM('infoModal')">Kapat</button></div>
+</div></div>
+
+<header>
+  <div>
+    <h1>🎓 <span>Dershane</span> Açılış Projesi — Proje Yönetim Paneli</h1>
+    <p>Metodoloji: PMI &amp; Şelale &nbsp;|&nbsp; Standart: MEB Özel Öğretim Kurumları &nbsp;|&nbsp; Versiyon 3.0</p>
+  </div>
+  <div class="header-actions">
+    <div id="dbStatus" class="loading">⏳ Bağlanıyor...</div>
+    <span class="header-badge" id="bacBadge">Bütçe: — ₺</span>
+    <button id="themeBtn" class="hbtn slate" onclick="toggleTheme()" title="Tema değiştir">🌙 Karanlık</button>
+    <button class="hbtn gold" onclick="exportExcel()">📊 Excel</button>
+    <button class="hbtn slate" onclick="window.print()">🖨 PDF</button>
+    <button class="hbtn slate" onclick="exportJSON()">📤 JSON</button>
+    <button class="hbtn red" onclick="resetData()">🔄 Sıfırla</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="active" onclick="showTab('dashboard',this)">📊 Genel Bakış</button>
+  <button onclick="showTab('tasks',this)">📋 Görevler</button>
+  <button onclick="showTab('gantt',this)">📅 Gantt</button>
+  <button onclick="showTab('wbs',this)">🗂 WBS</button>
+  <button onclick="showTab('resources',this)">👥 Kaynaklar</button>
+  <button onclick="showTab('costs',this)">💰 EVM</button>
+  <button onclick="showTab('finance',this)">💵 Finansal</button>
+  <button onclick="showTab('students',this)">🎓 Öğrenciler</button>
+  <button onclick="showTab('installments',this)">💳 Taksitler</button>
+  <button onclick="showTab('risks',this)">⚠️ Risk</button>
+  <button onclick="showTab('compliance',this)">✅ MEB</button>
+  <button onclick="showTab('activity',this)">📜 Aktivite</button>
+</div>
+
+<div id="dashboard" class="panel active">
+  <div class="panel-title">Proje Performans Göstergeleri (KPI Dashboard)</div>
+  <div class="info-grid">
+    <div class="info-card"><h3>Proje Adı</h3><p style="font-size:15px;">Dershane Kurulumu</p></div>
+    <div class="info-card"><h3>Planlanan Süre</h3><p id="durationDays">— Gün</p></div>
+    <div class="info-card"><h3>Onaylı Bütçe (BAC)</h3><p id="bacCard">— ₺</p></div>
+    <div class="info-card"><h3>Tahmini Maliyet</h3><p id="dashEstCost">— ₺</p></div>
+    <div class="info-card"><h3>Aktif Ekip</h3><p id="activeTeam">— Kaynak</p></div>
+    <div class="info-card"><h3>Görevler</h3><p id="totalTasks">— / —</p></div>
+    <div class="info-card"><h3>CPI</h3><p id="dashCpi">—</p></div>
+    <div class="info-card"><h3>SPI</h3><p id="dashSpi">—</p></div>
+    <div class="info-card"><h3>Kritik Yol</h3><p id="dashCritical">— görev</p></div>
+    <div class="info-card"><h3>Gecikmiş</h3><p id="dashOverdue">— görev</p></div>
+    <div class="info-card"><h3>Öğrenci</h3><p id="dashStudents">—</p></div>
+    <div class="info-card"><h3>Tahsilat</h3><p id="dashCollection">—%</p><small id="dashCollectionDetail" style="color:#607090;"></small></div>
+  </div>
+  <div style="margin:22px 0 10px;"><span class="panel-title" style="font-size:15px;">Genel Tamamlanma</span></div>
+  <div class="progress-bar" style="height:28px;border-radius:10px;">
+    <div id="overallProgress" style="width:0%;border-radius:10px;"></div>
+    <span id="overallProgressText">0%</span>
+  </div>
+  <div class="summary-grid">
+    <div class="chart-box"><h4>📌 Görev Durumu</h4><div style="position:relative;height:230px;"><canvas id="chartStatus"></canvas></div><div id="statusChart" style="margin-top:8px;"></div></div>
+    <div class="chart-box"><h4>📈 Faz Bazlı İlerleme</h4><div id="phaseChart"></div></div>
+    <div class="chart-box"><h4>💹 EVM Analizi</h4><div style="position:relative;height:230px;"><canvas id="chartEvm"></canvas></div></div>
+  </div>
+</div>
+
+<div id="tasks" class="panel">
+  <div class="panel-title">Proje Görev Listesi</div>
+  <div class="controls">
+    <input id="searchInput" placeholder="🔍 Ara..." oninput="renderTasks()">
+    <select id="filterStatus" onchange="renderTasks()"><option value="">Tüm Durumlar</option><option value="Tamamlandı">✅ Tamamlandı</option><option value="Devam Ediyor">🔄 Devam Ediyor</option><option value="Beklemede">⏳ Beklemede</option></select>
+    <select id="filterPhase" onchange="renderTasks()"><option value="">Tüm Fazlar</option></select>
+    <button class="btn-primary" onclick="openTaskModal()">+ Yeni Görev</button>
+  </div>
+  <div style="overflow-x:auto;"><table><thead><tr><th>ID</th><th>Görev</th><th>Faz</th><th>Başl.</th><th>Bitiş</th><th>Süre</th><th>Öncül</th><th>Sorumlu</th><th>Planlanan</th><th>Gerçekleşen</th><th>Durum</th><th>İlerleme</th><th>İşlem</th></tr></thead><tbody id="taskTableBody"></tbody></table></div>
+</div>
+
+<div id="gantt" class="panel">
+  <div class="panel-title">Gantt Şeması — Zaman Çizelgesi &amp; Bağımlılıklar</div>
+  <p class="panel-sub">Üst eksen ay/yıl, alt eksen gün. Bar etiketi "<b>Sorumlu · %</b>". Kırmızı çerçeve kritik yol, turuncu gecikmiş, yeşil tamamlanmış.</p>
+  <div class="gantt-legend"><span><i style="background:#1a3a7c"></i>Normal</span><span><i style="background:#16a34a"></i>Tamamlandı</span><span><i style="background:#f59e0b"></i>Gecikmiş</span><span><i style="background:#fff;border:2px solid #b91c1c"></i>Kritik Yol</span></div>
+  <div class="gantt" id="ganttContainer"></div>
+</div>
+
+<div id="wbs" class="panel"><div class="panel-title">İş Kırılım Yapısı (WBS)</div><div id="wbsContainer"></div></div>
+
+<div id="resources" class="panel">
+  <div class="panel-title">Kaynak Yönetimi</div>
+  <div class="controls"><button class="btn-primary" onclick="openResModal()">+ Yeni Kaynak</button></div>
+  <table><thead><tr><th>Ad</th><th>Rol</th><th>Ücret</th><th>İş Yükü</th><th>Toplam</th><th>İşlem</th></tr></thead><tbody id="resourceTableBody"></tbody></table>
+</div>
+
+<div id="costs" class="panel">
+  <div class="panel-title">Maliyet &amp; Kazanılan Değer (EVM)</div>
+  <p class="panel-sub">Tüm metrikler ayarlanan <b>durum tarihine</b> göre hesaplanır.</p>
+  <div class="info-grid">
+    <div class="info-card"><h3>BAC</h3><p id="evmBac">— ₺</p></div>
+    <div class="info-card"><h3>Planlanan</h3><p id="estCost">— ₺</p></div>
+    <div class="info-card"><h3>EV</h3><p id="earnedValue">— ₺</p></div>
+    <div class="info-card"><h3>AC</h3><p id="acVal">— ₺</p></div>
+    <div class="info-card"><h3>PV</h3><p id="pvVal">— ₺</p></div>
+    <div class="info-card"><h3>CV</h3><p id="cvVal">— ₺</p></div>
+    <div class="info-card"><h3>SV</h3><p id="svVal">— ₺</p></div>
+    <div class="info-card"><h3>CPI</h3><p id="cpiVal">—</p></div>
+    <div class="info-card"><h3>SPI</h3><p id="spiVal">—</p></div>
+    <div class="info-card"><h3>EAC</h3><p id="eacVal">— ₺</p></div>
+  </div>
+  <div class="panel-title" style="font-size:15px;margin-top:20px;">Faz Bazlı Maliyet</div>
+  <table><thead><tr><th>Faz</th><th>Planlanan</th><th>Gerçekleşen</th><th>Pay</th><th>Görev</th></tr></thead><tbody id="phaseCostTable"></tbody></table>
+</div>
+
+<div id="finance" class="panel">
+  <div class="panel-title">Finansal Analiz — Gelir &amp; Başabaş</div>
+  <div class="summary-grid">
+    <div class="chart-box">
+      <h4>📋 Varsayımlar</h4>
+      <div class="form-group"><label>Öğrenci Başına Yıllık Ücret (₺)</label><input id="fTuition" type="number" oninput="previewFinance()"></div>
+      <div class="form-group"><label>Hedef Öğrenci Sayısı</label><input id="fStudents" type="number" oninput="previewFinance()"></div>
+      <div class="form-group"><label>Maksimum Kapasite</label><input id="fCapacity" type="number" oninput="previewFinance()"></div>
+      <div class="form-group"><label>Aylık İşletme Gideri (₺)</label><input id="fOpex" type="number" oninput="previewFinance()"></div>
+      <div class="form-group"><label>Operasyon Süresi (ay)</label><input id="fMonths" type="number" oninput="previewFinance()"></div>
+      <div class="form-group"><label>Onaylı Bütçe / BAC (₺)</label><input id="fBac" type="number" oninput="previewFinance()"></div>
+      <div class="form-group"><label>EVM Durum Tarihi</label><input id="fStatusDate" type="date" oninput="previewFinance()"></div>
+      <button class="btn-primary controls" style="width:100%;" onclick="saveFinance()">💾 Kaydet</button>
+    </div>
+    <div class="chart-box">
+      <h4>📈 Sonuçlar</h4>
+      <div class="info-grid" style="grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="info-card"><h3>Yıllık Gelir</h3><p id="finRevenue" style="font-size:17px;">— ₺</p></div>
+        <div class="info-card"><h3>Toplam Maliyet</h3><p id="finCost" style="font-size:17px;">— ₺</p></div>
+        <div class="info-card"><h3>Kâr / Zarar</h3><p id="finProfit" style="font-size:17px;">— ₺</p></div>
+        <div class="info-card"><h3>Başabaş Öğrenci</h3><p id="finBE" style="font-size:17px;">—</p></div>
+      </div>
+      <div id="finBars" style="margin-top:14px;"></div>
+      <p id="finVerdict" style="margin-top:12px;font-size:13px;font-weight:700;padding:10px 14px;border-radius:8px;"></p>
+    </div>
+  </div>
+</div>
+
+<div id="students" class="panel">
+  <div class="panel-title">Öğrenci Kayıt &amp; Yönetim</div>
+  <p class="panel-sub">Kayıtlı öğrenciler, veli iletişim bilgileri, sınıf-şube atamaları, yıllık ücret ve indirimler.</p>
+  <div class="info-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));">
+    <div class="info-card"><h3>Toplam Öğrenci</h3><p id="stuTotal">—</p></div>
+    <div class="info-card"><h3>Aktif</h3><p id="stuActive">—</p></div>
+    <div class="info-card"><h3>Yıllık Gelir Potansiyeli</h3><p id="stuRevenue">— ₺</p></div>
+    <div class="info-card"><h3>Ortalama Ücret</h3><p id="stuAvgFee">— ₺</p></div>
+  </div>
+  <div class="controls">
+    <input id="stuSearch" placeholder="🔍 Öğrenci ara..." oninput="renderStudents()">
+    <select id="stuFilterGrade" onchange="renderStudents()"><option value="">Tüm Sınıflar</option></select>
+    <select id="stuFilterStatus" onchange="renderStudents()"><option value="">Tüm Durumlar</option><option>Aktif</option><option>Pasif</option><option>Mezun</option><option>Ayrıldı</option></select>
+    <button class="btn-primary" onclick="openStuModal()">+ Yeni Öğrenci</button>
+  </div>
+  <div style="overflow-x:auto;"><table><thead><tr><th>Ad Soyad</th><th>Veli</th><th>Telefon</th><th>Sınıf</th><th>Şube</th><th>Yıllık</th><th>İndirim</th><th>Net Ücret</th><th>Durum</th><th>Taksit</th><th>İşlem</th></tr></thead><tbody id="stuTableBody"></tbody></table></div>
+</div>
+
+<div id="installments" class="panel">
+  <div class="panel-title">Taksit &amp; Tahsilat Takibi</div>
+  <p class="panel-sub">Gecikmiş taksitler kırmızı işaretli. Tek tıkla "ödendi" işaretleme; toplam tahsilat oranı dashboard'da görünür.</p>
+  <div class="info-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));">
+    <div class="info-card"><h3>Toplam Taksit</h3><p id="instTotal">—</p></div>
+    <div class="info-card"><h3>Ödenen</h3><p id="instPaidCount">—</p></div>
+    <div class="info-card"><h3>Gecikmiş</h3><p id="instOverdue">—</p></div>
+    <div class="info-card"><h3>Tahsil Edilen</h3><p id="instCollected">— ₺</p></div>
+    <div class="info-card"><h3>Bekleyen</h3><p id="instPending">— ₺</p></div>
+    <div class="info-card"><h3>Tahsilat Oranı</h3><p id="instRate">—%</p></div>
+  </div>
+  <div class="controls">
+    <select id="instFilterStudent" onchange="renderInstallments()"><option value="">Tüm Öğrenciler</option></select>
+    <select id="instFilter" onchange="renderInstallments()"><option value="">Hepsi</option><option value="overdue">⚠️ Gecikmiş</option><option value="unpaid">⏳ Ödenmedi</option><option value="paid">✅ Ödendi</option></select>
+    <button class="btn-primary" onclick="openInstModal()">+ Yeni Taksit</button>
+  </div>
+  <div style="overflow-x:auto;"><table><thead><tr><th>Öğrenci</th><th>Vade</th><th>Tutar</th><th>Durum</th><th>Ödeme Tarihi</th><th>Ödenen</th><th>Yöntem</th><th>İşlem</th></tr></thead><tbody id="instTableBody"></tbody></table></div>
+</div>
+
+<div id="risks" class="panel">
+  <div class="panel-title">Risk Yönetimi</div>
+  <div class="controls"><button class="btn-primary" onclick="openRiskModal()">+ Yeni Risk</button></div>
+  <div id="riskList"></div>
+</div>
+
+<div id="compliance" class="panel">
+  <div class="panel-title">MEB Uyumluluk &amp; Evrak Takibi</div>
+  <p class="panel-sub">Özel öğretim kurumu açılışı için gerekli izin ve belgelerin durumu.</p>
+  <div class="info-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));">
+    <div class="info-card"><h3>Toplam</h3><p id="compTotal">—</p></div>
+    <div class="info-card"><h3>Tamamlanan</h3><p id="compDone">—</p></div>
+    <div class="info-card"><h3>Hazırlanıyor</h3><p id="compProg">—</p></div>
+    <div class="info-card"><h3>Eksik</h3><p id="compMissing">—</p></div>
+  </div>
+  <div class="progress-bar" style="height:22px;border-radius:8px;margin:6px 0 14px;"><div id="compProgressBar" style="width:0%;"></div><span id="compProgressText">0%</span></div>
+  <div class="controls"><button class="btn-primary" onclick="openCompModal()">+ Yeni Evrak</button></div>
+  <div style="overflow-x:auto;"><table><thead><tr><th>Başlık</th><th>Kategori</th><th>Kurum</th><th>Zorunlu</th><th>Durum</th><th>Not</th><th>İşlem</th></tr></thead><tbody id="compTableBody"></tbody></table></div>
+</div>
+
+<div id="activity" class="panel">
+  <div class="panel-title">Aktivite Günlüğü (Audit Log)</div>
+  <p class="panel-sub">Tüm CRUD ve ödeme olaylarının zaman damgalı kaydı.</p>
+  <div class="controls">
+    <select id="actFilter" onchange="renderActivity()"><option value="">Tüm Eylemler</option><option value="create">Oluşturma</option><option value="update">Güncelleme</option><option value="delete">Silme</option><option value="status">Durum</option><option value="payment">Ödeme</option></select>
+    <button class="btn-secondary" onclick="loadActivity()">🔄 Yenile</button>
+  </div>
+  <table><thead><tr><th>Zaman</th><th>Kullanıcı</th><th>Eylem</th><th>Nesne</th><th>ID</th><th>Detay</th></tr></thead><tbody id="actTableBody"></tbody></table>
+</div>
+
+<footer>Dershane Açılış Projesi © 2026 | PMI Waterfall | PostgreSQL | v3.0</footer>
+
+<script>
+  (function(){ if (localStorage.getItem('dershane_theme') === 'dark') document.body.classList.add('dark'); })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="/calc.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

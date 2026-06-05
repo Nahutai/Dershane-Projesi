@@ -1,0 +1,21 @@
+{
+  "name": "dershane-acilis-projesi",
+  "version": "2.0.0",
+  "description": "Dershane Acilis Projesi — PostgreSQL Destekli Proje Yonetim Paneli",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
+    "express": "^4.19.2",
+    "pg": "^8.11.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

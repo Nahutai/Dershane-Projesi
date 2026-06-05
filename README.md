@@ -113,4 +113,6 @@ npm test
 
 ## Lisans
 
-Özel proje. Tüm hakları saklıdır.
+This project is licensed under the MIT License.
+
+You are free to use, modify and distribute this project in accordance with the terms of the MIT License. See LICENSE file for full details.
